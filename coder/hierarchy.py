@@ -37,6 +37,12 @@ class Hierarchy:
             return parent
         return None
 
+    def siblings(self, code: str) -> list[str]:
+        parent = self.parent(code)
+        if not parent:
+            return []
+        return [child for child in self.children.get(parent, []) if child != code]
+
     def ancestors(self, code: str) -> list[str]:
         out = []
         current = self.parent(code)

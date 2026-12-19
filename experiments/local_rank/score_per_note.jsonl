@@ -1,4 +1,4 @@
-{"id": "dev-001", "slice": "A", "gold": ["1F40.Z"], "pred": ["1F40.Z", "1F4Z"], "top1": true, "top3": true}
+{"id": "dev-001", "slice": "A", "gold": ["1F40.Z"], "pred": ["1F40.Z", "1F4Z", "1F45"], "top1": true, "top3": true}
 {"id": "dev-002", "slice": "A", "gold": ["CA00", "CA07.0"], "pred": ["CA07.0", "CA0Z", "CA0Y"], "top1": true, "top3": true}
 {"id": "dev-003", "slice": "A", "gold": ["CA23.30"], "pred": ["CA23.30", "CA23.00"], "top1": true, "top3": true}
 {"id": "dev-004", "slice": "A", "gold": ["1A07.Z"], "pred": ["1A07.Z", "1A07.Y", "SP50"], "top1": true, "top3": true}

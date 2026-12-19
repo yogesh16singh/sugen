@@ -1,0 +1,19 @@
+{
+  "verified_live": false,
+  "note": "Live OpenAI and Anthropic price pages could not be fetched on 2026-12-19 because the outbound request was blocked before a response. Rates below are ten times the last widely posted gpt-4o-mini list price (0.15 and 0.60 USD per million tokens) and a similarly padded Haiku rate, so an outdated list price still cannot spend through the ceiling.",
+  "ceiling_usd": 0.8,
+  "hard_cap_usd": 0.95,
+  "assumed_input_tokens": 2500,
+  "max_output_tokens": 200,
+  "retries": 2,
+  "openai": {
+    "model": "gpt-4o-mini",
+    "usd_per_million_input": 1.5,
+    "usd_per_million_output": 6.0
+  },
+  "anthropic": {
+    "model": "claude-3-5-haiku-latest",
+    "usd_per_million_input": 2.0,
+    "usd_per_million_output": 10.0
+  }
+}

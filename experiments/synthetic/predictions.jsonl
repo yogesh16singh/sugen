@@ -1,0 +1,32 @@
+{"id": "syn-01", "codes": ["8A80.0", "8A80.Z", "8A80.Y"]}
+{"id": "syn-02", "codes": ["DB10.02", "DB10.Z", "DB10.Y"]}
+{"id": "syn-03", "codes": ["1A00"]}
+{"id": "syn-04", "codes": ["1A07.Z", "1A07.Y", "1C33"]}
+{"id": "syn-05", "codes": ["1F03.0"]}
+{"id": "syn-06", "codes": ["3A51.1"]}
+{"id": "syn-07", "codes": ["6B00", "MB24.3", "6B0Z"]}
+{"id": "syn-08", "codes": ["7A01", "SQ24", "SD84"]}
+{"id": "syn-09", "codes": ["9D00.0"]}
+{"id": "syn-10", "codes": ["DD51", "DD5Z", "DD5Y"]}
+{"id": "syn-11", "codes": ["DC31.Z", "DC31.Y"]}
+{"id": "syn-12", "codes": ["DC11.Z", "DC11.Y"]}
+{"id": "syn-13", "codes": ["LD40.0"]}
+{"id": "syn-14", "codes": ["ND14.7Z", "FB32.5"]}
+{"id": "syn-15", "codes": ["4A84.0", "4A84.Z", "4A84.Y"]}
+{"id": "syn-16", "codes": ["AB00", "AB0Z", "AB0Y"]}
+{"id": "syn-17", "codes": ["CA07.0", "CA0Z", "CA0Y"]}
+{"id": "syn-18", "codes": ["BD90.1", "BD90.Z", "BD90.Y"]}
+{"id": "syn-19", "codes": ["6A70.Z", "6A70.Y", "6A70.3"]}
+{"id": "syn-20", "codes": ["8B11.5Z"]}
+{"id": "syn-21", "codes": ["2C82.Z", "2C82.Y", "2D4Z"]}
+{"id": "syn-22", "codes": ["RA01.0"]}
+{"id": "syn-23", "codes": ["1G40"]}
+{"id": "syn-24", "codes": ["HA0Z", "HA0Y"]}
+{"id": "syn-25", "codes": ["KA21.0Z", "KA21.2Z", "KA21.1Z"]}
+{"id": "syn-26", "codes": ["GC08.Z", "GC08.Y", "1H0Z"]}
+{"id": "syn-27", "codes": ["6A20.00", "6A20.0Z", "6A20.Z"]}
+{"id": "syn-28", "codes": ["DD91.1", "ME05.0", "SM34"]}
+{"id": "syn-29", "codes": ["CA40.Z", "CA40.Y", "CA40.1Z"]}
+{"id": "syn-30", "codes": ["1F4Z", "1F45"]}
+{"id": "syn-31", "codes": ["1A00"]}
+{"id": "syn-32", "codes": ["QA00.Z", "QA00.Y", "PK9B.0"]}

@@ -1,7 +1,7 @@
 {
-  "started": "2026-12-19T21:14:47+0530",
-  "finished": "2026-12-19T21:14:49+0530",
-  "index_build_s": 0.476,
+  "started": "2026-12-19T21:27:11+0530",
+  "finished": "2026-12-19T21:27:13+0530",
+  "index_build_s": 0.499,
   "n": 60,
   "top1": 1.0,
   "top3": 1.0,
@@ -9,8 +9,8 @@
   "recall@20": 1.0,
   "recall@30": 1.0,
   "recall@50": 1.0,
-  "latency_ms_mean": 13.005989466970883,
-  "latency_ms_p50": 12.829242001316743,
+  "latency_ms_mean": 12.367637366757359,
+  "latency_ms_p50": 12.246177499037003,
   "by_style": {
     "ambient_transcript": {
       "n": 15,

@@ -84,6 +84,7 @@ class Profile:
     alternatives: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...]
     uncomplicated: bool
     exacerbation: bool
+    absent: tuple[str, ...] = ()
 
 
 @dataclass
@@ -268,6 +269,7 @@ class LocalRanker:
         if not text:
             text = raw
         normalized = self.normalizer.normalize(text, expand_abbrev=True, context=raw)
+        normalized = _drop_negated_objects(normalized)
         normalized = self.synonyms.expand(normalized)
         normalized = f"{normalized} {_extra_terms(normalized, raw)}".strip()
         tokens = {
@@ -285,7 +287,9 @@ class LocalRanker:
             source=source,
         )
 
-    def rank(self, raw: str, k: int = 3) -> list[str]:
+    def rank_scored(self, raw: str, k: int = 3) -> list[tuple[str, tuple]]:
+        """Ranked codes with the sort key. An empty key means BM25 fallback."""
+
         evidence = self.evidence(raw)
         scored: list[tuple[tuple, str]] = []
         for item in self.categories:
@@ -295,17 +299,24 @@ class LocalRanker:
                 continue
             scored.append((key, item.code))
         scored.sort(key=lambda pair: pair[0], reverse=True)
-        chosen: list[str] = []
-        for _, code in scored:
-            if any(code in self.hierarchy.ancestors(earlier) for earlier in chosen):
+        chosen: list[tuple[str, tuple]] = []
+        chosen_codes: list[str] = []
+        for key, code in scored:
+            if any(code in self.hierarchy.ancestors(earlier) for earlier in chosen_codes):
                 continue
-            chosen.append(code)
+            chosen.append((code, key))
+            chosen_codes.append(code)
             if len(chosen) >= k:
                 break
         if chosen:
             return chosen
-        fallback = [code for code, _ in self.bm25.search(self.normalizer.tokens(evidence.text), k=k)]
-        return fallback[:k]
+        fallback = [
+            code for code, _ in self.bm25.search(self.normalizer.tokens(evidence.text), k=k)
+        ]
+        return [(code, tuple()) for code in fallback[:k]]
+
+    def rank(self, raw: str, k: int = 3) -> list[str]:
+        return [code for code, _ in self.rank_scored(raw, k=k)]
 
     def _score(self, item: Category, profile: Profile, evidence: Evidence) -> tuple | None:
         if not profile.must and not profile.alternatives:
@@ -330,11 +341,13 @@ class LocalRanker:
             return None
         idf_sum = sum(self.idf.get(token, self._default_idf) for token in matched)
         other_specified = 1 if item.residual and item.code.endswith("Y") else 0
+        absent_hit = 1 if any(token in evidence.tokens for token in profile.absent) else 0
         return (
             len(matched),
             -optional_miss,
             optional_hit,
             flag_bonus - flag_penalty,
+            absent_hit,
             1 if item.leaf else 0,
             item.depth,
             idf_sum,
@@ -401,6 +414,30 @@ def _contradicted(profile: Profile, evidence: Evidence) -> bool:
     return False
 
 
+def _drop_negated_objects(text: str) -> str:
+    """A negated object must not support a code that requires that object.
+
+    'without complication' stays as the uncomplicated flag. A one-word
+    'without aura' stays as its own token so the matching title can use it.
+    Longer negated phrases are removed.
+    """
+
+    def _replace(match: re.Match[str]) -> str:
+        phrase = match.group(0)
+        if re.search(r"complication", phrase):
+            return " uncomplicated "
+        words = [word for word in phrase.split()[1:] if word not in STOP]
+        if not words:
+            return " "
+        return " " + "-".join(["absent", *words]) + " "
+
+    return re.sub(
+        r"\b(?:without|no|not)\s+[a-z0-9]+(?:\s+[a-z0-9]+){0,3}",
+        _replace,
+        text,
+    )
+
+
 def _content_tokens(tokens: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(
         token
@@ -426,6 +463,15 @@ def _analyze(title: str) -> Profile:
     uncomplicated = bool(re.search(r"without complications?|\buncomplicated\b", text))
     text = re.sub(r"without complications?", " ", text)
     text = re.sub(r"\buncomplicated\b", " ", text)
+    absent: list[str] = []
+
+    def _grab_without(match: re.Match[str]) -> str:
+        words = [word for word in match.group(0).split()[1:] if word not in STOP and word != "or"]
+        if words and not any(word.startswith("complication") for word in words):
+            absent.append("-".join(["absent", *words]))
+        return " "
+
+    text = re.sub(r"\bwithout\b(?:\s+(?:or\s+)?[a-z0-9]+){1,6}", _grab_without, text)
     exacerbation = ("exacerbation" in text) or ("status asthmaticus" in text)
     for phrase in _HEDGE_PHRASES:
         text = text.replace(phrase, " ")
@@ -465,4 +511,5 @@ def _analyze(title: str) -> Profile:
         alternatives=tuple(alternatives),
         uncomplicated=uncomplicated,
         exacerbation=exacerbation,
+        absent=tuple(absent),
     )

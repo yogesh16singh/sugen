@@ -1,0 +1,12 @@
+.venv
+.git
+experiments
+out
+in
+eval
+**/__pycache__
+**/*.pyc
+*.bundle
+.env
+.cache
+models

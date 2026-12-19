@@ -1,0 +1,7 @@
+{
+  "n": 32,
+  "top1": 0.96875,
+  "top3": 0.96875,
+  "hits": 31,
+  "label_source": "author-assigned from MMS titles, not a hidden-set score"
+}
