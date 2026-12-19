@@ -4,7 +4,7 @@ Times are Asia/Kolkata. Measurements are from the development notes only. The hi
 
 ## 2026-12-19 20:52 — Lexical baseline, fixed defaults, no tuning
 
-Commit: `baseline` (hash written in the following entry once `git rev-parse` returned it)
+Commit: `7a2f47e935b95483f0d5b03ce7fd809f7bd2602d`
 
 Decision. Retrieve over normalized ICD-11 titles only, with three views fused by reciprocal rank fusion:
 

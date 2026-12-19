@@ -80,8 +80,11 @@ def _cut_treatment(text: str) -> str:
 
 
 def _first_sentence(text: str) -> str:
-    parts = re.split(r"(?<=[.?!])\s+", text.strip(), maxsplit=1)
-    return parts[0] if parts else ""
+    """Split on sentence punctuation, but keep 'E. coli' and decimals intact."""
+    protected = re.sub(r"\b([A-Za-z])\.", r"\1<prd>", text.strip())
+    protected = re.sub(r"(\d)\.(\d)", r"\1<prd>\2", protected)
+    parts = re.split(r"[.?!]\s+", protected, maxsplit=1)
+    return parts[0].replace("<prd>", ".") if parts else ""
 
 
 def _clean_span(text: str) -> str:

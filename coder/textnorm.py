@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
@@ -61,6 +62,12 @@ def _pregnancy_context(blob: str) -> bool:
     if any(marker in blob for marker in _PREG_MARKERS):
         return True
     return _ANC.search(blob) is not None
+
+
+def fold_accents(text: str) -> str:
+    text = text.replace("ß", "ss")
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
 
 
 def _is_abbrev_key(key: str) -> bool:
@@ -122,6 +129,7 @@ class Normalizer:
     def normalize(self, text: str, *, expand_abbrev: bool = True, context: str = "") -> str:
         if not text:
             return ""
+        text = fold_accents(text)
         text = (
             text.replace("’", "'")
             .replace("‘", "'")
