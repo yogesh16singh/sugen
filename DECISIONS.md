@@ -48,3 +48,73 @@ What was measured. On the uncommitted ranker, before the guards below, `score.py
 Why. The baseline failures were parents and residuals sitting on the same words as the right child, plus lay terms absent from titles. A weight sweep on 60 notes would not fix either. Depth is only a tie-break after the note has supported the same number of title words, so a deeper code is not chosen when the note lacks its extra words.
 
 Revisit. 75 / 75 is the development ceiling, not a hidden-set estimate. These 60 notes cover 11 chapters and are English. Do not tune further on them. Replace hand synonyms with WHO inclusions if a 2026-01 file can be obtained. Measure embeddings on notes this ranker cannot complete-match, which is where a non-English hidden note will land.
+
+## 2026-12-19 21:30 — No WHO extract, no embedding file
+
+Commit: `13c784343b1d6675fbdb4240003496607b5ebf39`
+
+Decision. Ship on the supplied catalogue plus the local abbreviation, spelling, and synonym lists. Do not call the WHO API at runtime.
+
+Options considered. Download the MMS simple tabulation (inclusions, exclusions, index, parents). Call the ICD API during coding. Embed titles with multilingual-e5-small or base and fuse them with BM25.
+
+What happened. Requests to `https://icdcdn.who.int/static/releasefiles/2025-01/SimpleTabulation-ICD-11-MMS-en.txt`, `https://icd.who.int/browse/2025-01/mms/en`, and the OpenAI pricing page were blocked before any HTTP status returned. No inclusion file and no embedding weights were saved. Details are in `knowledge/SOURCES.md`. Parent links are the supplied code with the last suffix character removed. That parent is itself in the catalogue for every dotted code, which is what `coder/hierarchy.py` uses.
+
+Why. A runtime WHO call would fail in the grading network, which allows only the model APIs through `HTTPS_PROXY`. An unmeasured embedding would be a guess. On these 60 notes the title ranker already has recall 1.0 at three codes, so an embedding would earn its place on notes that do not complete-match a title.
+
+Revisit. If a 2026-01 simple tabulation can be fetched, prefer its inclusions over the hand list. If e5-small can be fetched, measure recall and latency on notes the ranker does not ground, and only then put it in the image.
+
+## 2026-12-19 21:30 — Score every title; depth only breaks a tie
+
+Commit: `13c784343b1d6675fbdb4240003496607b5ebf39`
+
+Decision. Rank by comparing the note with all 18,375 titles. Do not retrieve a shortlist and then walk to children. Do not ban non-leaf codes. Do not add a global bonus for `.Z`. When two codes cover the same number of title words, the deeper catalogue code wins. A selected code suppresses its own ancestors.
+
+Options considered. Expand the top retrieval hits to parents, children, and siblings. Always take the deepest child. Always take the unspecified residual.
+
+What was measured. Baseline reciprocal-rank fusion recall@50 was 0.825, so a shortlist would have hidden some gold codes before any hierarchy rule ran. Scoring every title takes about 13 ms and, on the development notes, recall at 3 and at 50 is 1.0 (`experiments/local_rank/metrics.json`). The earlier global `.Z` bonus had ranked "Diseases of the immune system, unspecified" above Graves disease. Removing it was part of reaching 75.0.
+
+Why. The gold code is the most specific one the note supports. Depth is the right tie-break only after the words match. A deeper code whose extra words are absent stays ineligible.
+
+Revisit. Official parent metadata, if it ever arrives, should replace truncation where the two disagree.
+
+## 2026-12-19 21:30 — "Without" is a bonus, not a required word
+
+Commit: `13c784343b1d6675fbdb4240003496607b5ebf39`
+
+Decision. Delete the object of "no" or "without" from the positive evidence, and keep a one-phrase `absent-...` token. A title that says the same "without" phrase gets a bonus when the note says it. The phrase is not required, so a note that never mentions coma can still match "without coma". "Without complication" stays the uncomplicated flag.
+
+Options considered. Leave negated words in the evidence. Require the without-phrase as a mandatory title word.
+
+What was measured. Leaving "aura" in the evidence ranked "migraine with aura" first for a note that said without aura. Requiring the without-token dropped the development score from 75.0 to 73.7: `dev-044` is hypoglycaemia without coma, and the note never says coma, so that code became ineligible and type 2 diabetes ranked first. The bonus version was re-scored with `score.py` at 75.0 / 75. On the separate notes, "migraine without aura", "sickle cell disease without crisis", and "sepsis without septic shock" then ranked in the right family.
+
+Why. Both failures are the same mistake in opposite directions: a negated word is not support for the positive code, and a without-phrase the note does not repeat is not a reason to reject the residual.
+
+Revisit. Multi-word without-phrases that are slightly paraphrased ("no peritonitis" versus the long appendicitis title) still depend on the leftover disease words plus depth.
+
+## 2026-12-19 21:30 — Model calls only when no title is fully supported
+
+Commit: `13c784343b1d6675fbdb4240003496607b5ebf39`
+
+Decision. If any title is fully supported, return that local order and do not call a model. If none is, fuse BM25 over the assessment queries and, when a key is set, ask OpenAI (`gpt-4o-mini`) or else Anthropic (`claude-3-5-haiku-latest`) to pick from those candidates. The note is a JSON field. Codes outside the candidate list are dropped. Timeout, a bad payload, a missing SDK, or a refused reserve falls back to the local list.
+
+Options considered. Rerank every note. Rerank the 10 development notes whose runner-up is a different stem at the same token count. Rerank nothing.
+
+What was measured. 0 of 60 development notes lack a complete match. 0 pairs share a full sort key. Those 10 different-stem runner-ups were already behind the gold code. With a fake `OPENAI_API_KEY` and a dead proxy, the 60-note run spent 0.00 USD and `score.py` stayed 75.0 / 75. A nonsense note did call the client. With the SDK missing, the attempt raised `ModuleNotFoundError`, was not retried as a second billable call, and still returned catalogue codes. Five threads each reserving 0.40 against a ceiling of 1.00: exactly two reserves succeeded.
+
+Prices were not verified live. `knowledge/pricing.json` uses 1.50 and 6.00 USD per million input and output tokens, ten times the last widely posted gpt-4o-mini list price, and a padded Haiku rate. The ceiling is 0.80 USD, clamped at 0.95. Each call reserves two attempts of 2,500 input and 200 output tokens before it is sent. Official SDKs are used so `HTTPS_PROXY` is their concern. `openai==1.99.9` and `anthropic==0.69.0` resolved from PyPI; installing them into `.venv` then failed because the environment could not write the site-packages directory. The image install was not re-run after that.
+
+Why. On this distribution the local order is already the gold code, including the one-token titles (gout, mumps, tungiasis). Spending the dollar there can only change a correct answer. The dollar is for notes whose words do not cover any title.
+
+Revisit. If a hidden note complete-matches a common English word by accident and the real diagnosis is in another language, this gate will not call the model. That is the case I would reopen first if slice B is weak.
+
+## 2026-12-19 21:30 — Separate notes, labeled by me
+
+Commit: `13c784343b1d6675fbdb4240003496607b5ebf39`
+
+Decision. Keep an extra 32 notes in `eval/synthetic_notes.jsonl`, outside the development file and outside the index. I assigned the gold codes by reading the MMS title. They are not clinician-adjudicated and they are not a hidden-set result.
+
+What was measured. Offline engine, top-1 31/32, top-3 31/32 (`experiments/synthetic/metrics.json`). The miss is a German pneumonia sentence with no synonym and no shared title word. The character fallback still emitted valid codes (`QA00.Z` first), and they are the wrong codes. Chapters in the file that are scarce or absent in the development gold include 02, 03, 06, 07, 08, 09, 10, 17, 19, 20, 22, and 25. Spanish "neumonia", French "paludisme", and Swahili "kipindupindu" hit because those aliases were already in the synonym list before this file existed. I did not add a synonym after seeing the German miss.
+
+Why. The development gold covers 11 chapters and is English. A perfect score there does not measure the other 25 points. Writing the notes with the title's own words makes this an easy test. I am treating 31/32 as a regression check, not as an estimate.
+
+Revisit. Notes paraphrased away from the title, and scripts this synonym list does not cover, are the useful next set. Do not paste them into `knowledge/synonyms.json` just to turn this file green.
