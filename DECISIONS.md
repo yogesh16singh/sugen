@@ -118,3 +118,27 @@ What was measured. Offline engine, top-1 31/32, top-3 31/32 (`experiments/synthe
 Why. The development gold covers 11 chapters and is English. A perfect score there does not measure the other 25 points. Writing the notes with the title's own words makes this an easy test. I am treating 31/32 as a regression check, not as an estimate.
 
 Revisit. Notes paraphrased away from the title, and scripts this synonym list does not cover, are the useful next set. Do not paste them into `knowledge/synonyms.json` just to turn this file green.
+
+## 2026-12-19 21:35 — The image, a fresh clone, and no network
+
+Commit verified: `e50d31dcd1110796f1ed4f8365be11303a2168d6`
+
+Decision. Grade the container, not the virtualenv. The command is the one in the brief, with notes at `./in/notes.jsonl` and predictions at `./out/predictions.jsonl`.
+
+What was measured. `docker compose build` completed and tagged `icd11-coder:local`. A fresh clone of `e50d31d` ran `docker compose run coder /in/notes.jsonl /out/predictions.jsonl` with no API keys: 60 predictions in 1.7 s, `score.py` 75.0 / 75, missing 0, invalid 0, duplicate ids 0, no note over three codes. The same image under `docker run --network none`, with a fake `OPENAI_API_KEY` and `HTTPS_PROXY=http://127.0.0.1:9`, scored 75.0 / 75 on the 60 notes. An extra note with no title words called the client, got `APIConnectionError` on both attempts, spent 0.00 USD, exited 0, and still wrote catalogue codes. `docker compose run` on this Compose version has no `--network` flag, so the disabled-network check used `docker run`. Host peak RSS for the 60-note process was 132 MB.
+
+Why. The grading box has no GPU, a 60-minute cap, and no network except the model APIs. A path that only works in the virtualenv is not the submission.
+
+Revisit. Compose on the grader may accept a network mode in the file. Leaving the service on the default bridge is what lets a real key reach the proxy. Do not set `network_mode: none` in the submitted file.
+
+## 2026-12-19 21:35 — Do not split "E. coli", and do not expand a one-word assessment away
+
+Commit: `994eb5398520cd7a60c3aba9eda13ea3d19ca22b` for the sentence fix. The one-word bug is in the baseline commit `7a2f47e935b95483f0d5b03ce7fd809f7bd2602d` and was removed by `994eb53`.
+
+Decision. A single capital letter before a period is not a sentence boundary. An assessment of one word is the query.
+
+What was measured. In `experiments/baseline/failures.jsonl`, `dev-037` extracted "UTI due to E" because the splitter cut "E. coli", and the gold `GC08.0` was not in the top three. `dev-021` extracted "Gastritis" and then replaced it with the whole note because the query had one token; the first hit was Helicobacter pylori gastritis after a negative antigen. Both notes are top-1 hits in the later 75.0 run.
+
+Why. Those were defects in the reader, found by reading the failure file, not by sweeping weights.
+
+Revisit. Other dotted abbreviations ("Dr.", "q.d.s.") can still split a sentence. Worth a look if a hidden note is cut that way.

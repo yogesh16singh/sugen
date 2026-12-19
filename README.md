@@ -16,6 +16,6 @@ Run from the repo root, with the notes at `./in/notes.jsonl`:
 docker compose run coder /in/notes.jsonl /out/predictions.jsonl
 ```
 
-Predictions are written to `./out/predictions.jsonl` as each note finishes. With no key, every note is ranked locally. `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` is used only when no title is fully supported, through `HTTPS_PROXY`, with a ceiling of 0.80 USD. The Docker build was not completed in this session: the daemon socket was not visible in the sandbox, and an unsandboxed build was blocked before it started.
+Predictions are written to `./out/predictions.jsonl` as each note finishes. With no key, every note is ranked locally. `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` is used only when no title is fully supported, through `HTTPS_PROXY`, with a ceiling of 0.80 USD. Checked in this session. `docker compose build` produced `icd11-coder:local`. From a fresh clone of `e50d31d`, `docker compose run coder /in/notes.jsonl /out/predictions.jsonl` with no API keys wrote 60 predictions in 1.7 s. `score.py` on that file: 75.0 / 75, no missing ids, no invalid codes, no duplicate ids, at most three codes. The same image with Docker's network disabled, a fake OpenAI key, and a dead proxy still scored 75.0 / 75. The one note with no title match reported `APIConnectionError` twice and still received catalogue codes. Host peak RSS for the 60 notes was 132 MB.
 
 Time spent: 1 day.
